@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PF PLANNER</title>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: #121212;
+            color: #e0e0e0;
+            font-family: monospace;
+            box-sizing: border-box;
+        }
+        body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .container {
+            width: 100%;
+            flex: 1;
+            background: #1a1a1a;
+            padding: 25px;
+            border: 1px solid #333;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+        h2 {
+            font-size: 16px;
+            color: #fff;
+            text-transform: uppercase;
+            margin-top: 0;
+            border-bottom: 1px solid #333;
+            padding-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            color: #aaa;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            background: #252525;
+            border: 1px solid #444;
+            color: #fff;
+            font-family: monospace;
+            font-size: 14px;
+            box-sizing: border-box;
+            text-transform: uppercase;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #00ff66;
+        }
+        button {
+            background-color: #222;
+            color: #00ff66;
+            padding: 14px 20px;
+            border: 1px solid #00ff66;
+            cursor: pointer;
+            font-family: monospace;
+            font-size: 14px;
+            text-transform: uppercase;
+            font-weight: bold;
+            transition: background 0.1s;
+        }
+        button:hover {
+            background-color: #00ff66;
+            color: #000;
+        }
+        
+        #form-container {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        #flightForm {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .form-submit-btn {
+            margin-top: auto;
+        }
+        
+        #ofp-container {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+        }
+        .ofp-layout {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+            min-height: 0;
+        }
+        
+        /* Main Flight Plan Output Window */
+        .ofp-main {
+            flex: 4;
+            background-color: #050505;
+            color: #aaa;
+            padding: 20px;
+            border: 1px solid #222;
+            font-family: monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+        
+        /* Specific User-Requested Highlight Section */
+        .ofp-target-highlight {
+            background-color: #1a261a;
+            border: 1px solid #00ff66;
+            color: #00ff66;
+            padding: 14px;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+        }
+        
+        .ofp-body-text {
+            white-space: pre-wrap;
+            margin: 0;
+        }
+        
+        /* Side Instructions Panel */
+        .ofp-sidebar {
+            flex: 1;
+            border: 1px solid #444;
+            padding: 20px;
+            background-color: #151515;
+            box-sizing: border-box;
+        }
+        .ofp-sidebar h3 {
+            margin-top: 0;
+            font-size: 13px;
+            color: #fff;
+            text-transform: uppercase;
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+        }
+        .ofp-sidebar p {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #bbb;
+            margin-bottom: 0;
+        }
+        
+        .action-btns {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .btn-secondary {
+            border-color: #777;
+            color: #777;
+        }
+        .btn-secondary:hover {
+            background-color: #777;
+            color: #000;
+        }
+
+        @media (max-width: 768px) {
+            .ofp-layout {
+                flex-direction: column-reverse;
+                overflow-y: auto;
+            }
+            .ofp-main {
+                overflow-y: visible;
+                flex: none;
+            }
+            .ofp-sidebar {
+                flex: none;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="form-container">
+        <h2>PF PLANNER</h2>
+        <form id="flightForm">
+            <div class="form-group">
+                <label for="callsign">Callsign / Flight Number</label>
+                <input type="text" id="callsign" placeholder="DAL4532" required>
+            </div>
+            <div class="form-group">
+                <label for="aircraft">Aircraft Type</label>
+                <input type="text" id="aircraft" placeholder="B738" required>
+            </div>
+            <div class="form-group">
+                <label for="dep">Departure (ICAO)</label>
+                <input type="text" id="dep" list="airport-list" placeholder="SEARCH OR SELECT DEPARTURE" required>
+            </div>
+            <div class="form-group">
+                <label for="arr">Arrival (ICAO)</label>
+                <input type="text" id="arr" list="airport-list" placeholder="SEARCH OR SELECT ARRIVAL" required>
+            </div>
+            <div class="form-group">
+                <label for="sid">SID Departure Route</label>
+                <input type="text" id="sid" placeholder="ALBUM1A" required>
+            </div>
+            <div class="form-group">
+                <label for="crzalt">Cruising Altitude (Flight Level)</label>
+                <input type="text" id="crzalt" placeholder="e.g., 360" required>
+            </div>
+            <button type="submit" class="form-submit-btn" style="width: 100%;">Process Flight Plan</button>
+        </form>
+    </div>
+
+    <datalist id="airport-list">
+        <option value="MDPC"></option>
+        <option value="EGKK"></option>
+        <option value="LCLK"></option>
+        <option value="GCLP"></option>
+        <option value="MDST"></option>
+        <option value="LCPH"></option>
+        <option value="LCRA"></option>
+        <option value="MDAB"></option>
+        <option value="EGHI"></option>
+        <option value="EFKT"></option>
+        <option value="LEMH"></option>
+        <option value="KANC"></option>
+        <option value="LPMA"></option>
+    </datalist>
+
+    <div id="ofp-container">
+        <h2>Operational Flight Plan</h2>
+        <div class="ofp-layout">
+            
+            <div class="ofp-main">
+                <div class="ofp-target-highlight" id="ofp-highlight-block"></div>
+                
+                <pre class="ofp-body-text" id="ofp-body-block"></pre>
+            </div>
+            
+            <div class="ofp-sidebar">
+                <h3>Copy Instructions</h3>
+                <p>The system flight tracking header has been explicitly highlighted in the green text area. To copy this plan data for target logging, click and drag selection over the printout window and copy to system clipboard.</p>
+            </div>
+        </div>
+        
+        <div class="action-btns">
+            <button class="btn-secondary" onclick="editForm()">Modify Data</button>
+            <button onclick="window.print()">Print Output</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const validAirports = ["MDPC", "EGKK", "LCLK", "GCLP", "MDST", "LCPH", "LCRA", "MDAB", "EGHI", "EFKT", "LEMH", "KANC", "LPMA"];
+
+document.getElementById('flightForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const callsign = document.getElementById('callsign').value.toUpperCase();
+    const aircraft = document.getElementById('aircraft').value.toUpperCase();
+    const dep = document.getElementById('dep').value.toUpperCase();
+    const arr = document.getElementById('arr').value.toUpperCase();
+    const sid = document.getElementById('sid').value.toUpperCase();
+    
+    let crzAlt = document.getElementById('crzalt').value.toUpperCase().replace('FL', '').trim();
+
+    if (!validAirports.includes(dep) || !validAirports.includes(arr)) {
+        alert("INVALID AIRPORT SELECTION. PLEASE CHOOSE FROM THE ALLOWED DROPDOWN LIST.");
+        return;
+    }
+
+    // UTC / Zulu Time Generator
+    const now = new Date();
+    const day = String(now.getUTCDate()).padStart(2, '0');
+    const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    const month = months[now.getUTCMonth()];
+    const year = String(now.getUTCFullYear()).substring(2);
+    const hours = String(now.getUTCHours()).padStart(2, '0');
+    const minutes = String(now.getUTCMinutes()).padStart(2, '0');
+    
+    const zuluDate = `${day}${month}${year}`;
+    const zuluTime = `${hours}${minutes}Z`;
+
+    const ofpId = Math.floor(100000 + Math.random() * 900000);
+
+    // 1. Set text for the explicitly highlighted section requested
+    let highlightTemplate = `DISPATCH OFP NUMBER: 01            DATE: ${zuluDate} / ${zuluTime}
+FLIGHT: ${callsign.padEnd(21)} AIRCRAFT: ${aircraft}/M
+DEPARTURE: ${dep.padEnd(22)} ARRIVAL:  ${arr}
+ALTN APTR: KHND/HENDERSON EXEC     ALTN CRZ: FL190`;
+
+    // 2. Set text for the rest of the operational dispatch log
+    let bodyTemplate = `
+DISPATCH RELEASE LOG V4.2  -  SYSTEM GENERATED ID: ${ofpId}
+----------------------------------------------------------------------
+1. FUEL PLANNING (POUNDS)
+----------------------------------------------------------------------
+CATEGORY          TIME (HH:MM)      WEIGHT (LBS)      DISPOSITION
+TRIP FUEL           06:45             34200           REQUIRED
+CONTINGENCY (5%)    00:20              1700           REQUIRED
+ALTERNATE           00:45              3800           REQUIRED
+FINAL RESERVE       00:30              2450           MIN LEGAL
+----------------------------------------------------------------------
+MIN TAKE-OFF        08:20             42150           
+EXTRA FUEL          00:30              2500           CAPTAINS DISC
+TAXI FUEL           00:20               600           GROUND OPS
+----------------------------------------------------------------------
+TOTAL BLOCK FUEL    09:10             45250           RELEASE LOAD
+
+----------------------------------------------------------------------
+2. ATC ROUTE STRING
+----------------------------------------------------------------------
+${dep} ${sid} DCT CLARR CLARR3 ${arr}
+
+----------------------------------------------------------------------
+3. NAVIGATION LOG (NAV LOG)
+----------------------------------------------------------------------
+WPT       AWY     ALT    WIND/TEMP   TAS   GS   DIST   EST-TIME   EFR
+----------------------------------------------------------------------
+${dep}      DEP     SRFC   110/08 T28   --   --      0    00:00    44650
+${sid.padEnd(9)} SID     FL${crzAlt.padEnd(3)}  090/25 T-48  455  430    120    00:18    42100
+DCT       DCT     FL${crzAlt.padEnd(3)}  085/30 T-51  455  425    340    01:05    36800
+CLARR     STAR    FL150  120/15 T-12  340  355     85    06:22     9400
+${arr}      ARR     SRFC   090/08 T22   --   --     42    06:45     6250
+
+----------------------------------------------------------------------
+4. METAR WEATHER BRIEFING
+----------------------------------------------------------------------
+${dep} ${day}${hours}${minutes}Z 11008KT 9999 FEW025 28/21 Q1014 NOSIG
+${arr} ${day}${hours}${minutes}Z 09008KT 9999 CLR 22/14 Q1018 NOSIG
+
+----------------------------------------------------------------------
+[ END OF OPERATIONAL FLIGHT PLAN - SIGN AND FILE VIA EFB ]
+----------------------------------------------------------------------`;
+
+    document.getElementById('ofp-highlight-block').textContent = highlightTemplate;
+    document.getElementById('ofp-body-block').textContent = bodyTemplate;
+    
+    document.getElementById('form-container').style.display = 'none';
+    document.getElementById('ofp-container').style.display = 'flex';
+});
+
+function editForm() {
+    document.getElementById('form-container').style.display = 'flex';
+    document.getElementById('ofp-container').style.display = 'none';
+}
+</script>
+
+</body>
+</html>
